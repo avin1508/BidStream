@@ -1,3 +1,4 @@
+import { Button } from './components/ui/Button.jsx'
 import { Price } from './components/ui/Price.jsx'
 
 function App() {
@@ -10,6 +11,16 @@ function App() {
         <Price paise={150000} className="text-2xl font-bold" />
         <Price paise={10000000} className="text-accent" />
         <Price paise={150050} className="text-muted" />
+        <Price paise={200000} className="text-muted line-through" />
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button>Place bid</Button>
+        <Button variant="secondary">Watch</Button>
+        <Button variant="danger">Cancel auction</Button>
+        <Button loading loadingText="Placing…">
+          Place bid
+        </Button>
       </div>
     </main>
   )
