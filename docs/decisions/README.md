@@ -16,6 +16,7 @@ rejected, and why, so the reasoning survives after the code changes.
 | [0009](0009-rtk-query-server-state.md) | RTK Query for server state on the frontend | Superseded by 0011 |
 | [0010](0010-ui-first-with-contract-mocks.md) | UI first, against mocks that follow the API contract | Accepted |
 | [0011](0011-async-thunks-server-state.md) | createAsyncThunk and slices for server state on the frontend | Accepted |
+| [0012](0012-auction-rev.md) | A `rev` number on every auction change | Accepted |
 
 ## Template
 

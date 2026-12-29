@@ -93,17 +93,18 @@ The header has: logo, search, Sell button, wallet balance, notification bell wit
 |---|---|
 | Loading | Skeleton for gallery and panel |
 | Scheduled | "Starts in 2h 10m", bid button disabled, Watch button prominent |
+| No bids yet (`currentPricePaise` is `null`) | "Starting price ₹1,000" and "Be the first to bid" instead of a current bid |
 | Live, guest | "Log in to bid" button |
-| Live, you are leading | Green "You're the highest bidder" banner; bid button disabled (`ALREADY_LEADING`) |
+| Live, you are leading | Green "You're the highest bidder" banner; bid button disabled. Uses `isLeading`; the server also refuses with `ALREADY_LEADING` |
 | You were just outbid | Toast "You've been outbid: ₹4,300"; the amount box jumps to the new minimum |
 | Placing a bid | Button shows "Placing…"; the input is locked. **Not optimistic.** |
 | Lost the race (`BID_TOO_LOW`) | Inline: "Someone bid ₹4,300 first. Minimum is now ₹4,350." The box updates to the new minimum. |
 | Not enough money (`INSUFFICIENT_FUNDS`) | Inline with an "Add money" button that opens the dialog |
 | Last 60 s | Countdown turns red; under 30 s it pulses |
 | Extended | "+30s, extended" flash next to the countdown |
-| Ended, you won | Confetti-free, clear: "You won for ₹4,500. Paid from your held balance." |
+| Ended, you won (`isWinner`) | Confetti-free, clear: "You won for ₹4,500. Paid from your held balance." |
 | Ended, you lost or watched | Final price and winner name |
-| Cancelled | Banner with the reason; holds released |
+| Cancelled | Banner with `cancelReason`; holds released |
 | Reconnecting | Small amber "Reconnecting…" badge; the price is greyed until the snapshot arrives |
 | Offline | Top banner; bid button disabled |
 | Rate limited | "Slow down, try again in 3s" with a countdown |
@@ -118,11 +119,11 @@ The header has: logo, search, Sell button, wallet balance, notification bell wit
 - One socket for the whole app, created after the session is restored.
 - `useAuctionRoom(auctionId)`:
   - joins on mount with `lastSeq`
-  - applies `auction:state` to that auction in `auctionsSlice`, ignoring old `seq`
-  - prepends `newBids` to the bid history in the store
+  - applies `auction:state` to that auction in `auctionsSlice`, ignoring a lower `rev`
+  - prepends `newBids` to the bid history in the store, skipping any `seq` already there
   - leaves on unmount
 - `bid:outbid`, `wallet:changed` and `notification:new` update their slices and show toasts from one place in `socket.js`.
-- On reconnect: rejoin every room in use with the latest `lastSeq`.
+- On reconnect: rejoin every room in use with the latest `lastSeq`, and refetch the auction if logged in.
 - `useServerClock()`: keeps a smoothed `offset` from `serverTime`; the `Countdown` component uses it.
 
 ## 6. Mock layer (and how it gets removed)
