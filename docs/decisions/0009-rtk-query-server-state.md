@@ -1,6 +1,6 @@
 # 0009. RTK Query for server state on the frontend
 
-- Status: Accepted
+- Status: Superseded by [0011](0011-async-thunks-server-state.md)
 - Date: 2026-12-30
 
 ## Context

@@ -402,8 +402,8 @@ reloads it (a per-key promise in each instance), and the rest wait for that resu
 
 ## 18. Frontend architecture (summary; full plan in [UI_PLAN.md](UI_PLAN.md))
 
-- React + Vite, Redux Toolkit. **RTK Query** for server data (caching, refetch, invalidation), plain slices for client-only state ([ADR 0009](decisions/0009-rtk-query-server-state.md)).
-- One socket client. Incoming events are written **into the RTK Query cache** (`updateQueryData`), so every screen showing an auction updates from one place.
+- React + Vite, Redux Toolkit. **`createAsyncThunk`** for server data, stored in slices; auctions are normalized by id with `createEntityAdapter` ([ADR 0011](decisions/0011-async-thunks-server-state.md)).
+- One socket client. Incoming events **dispatch slice actions** that update the auction by id, so every screen showing an auction updates from one place.
 - Bids are **not optimistic**. The button shows "placing…" until the server answers, because only the server knows who won the race.
 - The countdown uses the server time offset (section 6).
 - The UI is built first against a mock layer that follows [API.md](API.md) exactly. The mock layer is removed when the backend lands ([ADR 0010](decisions/0010-ui-first-with-contract-mocks.md)).

@@ -17,5 +17,5 @@ Option 3. The refresh token is stored as a SHA-256 hash, and the cookie is `Secu
 ## Consequences
 - JavaScript can't read the refresh token. A stolen access token dies in 15 minutes.
 - If a rotated token is used again, that's a sign of theft: the whole family is revoked.
-- The client must handle "401 → refresh → retry once" in one place (the RTK Query base query), and reconnect the socket with the new token.
+- The client must handle "401 → refresh → retry once" in one place (the API client, `api/client.js`), and reconnect the socket with the new token.
 - Logout and ban take effect within 15 minutes for access tokens, and immediately for refresh.

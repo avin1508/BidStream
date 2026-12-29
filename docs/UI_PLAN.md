@@ -11,9 +11,9 @@ race lost, reconnecting) gets designed on purpose instead of discovered late.
 | Build | Vite + React |
 | Styling | Tailwind CSS, with design tokens in one place |
 | Routing | React Router |
-| Server data | RTK Query: caching, refetch, invalidation, loading and error states ([ADR 0009](decisions/0009-rtk-query-server-state.md)) |
+| Server data | `createAsyncThunk` with slices; auctions normalized by id with `createEntityAdapter` ([ADR 0011](decisions/0011-async-thunks-server-state.md)) |
 | Client state | Redux Toolkit slices (auth session, socket status, toasts, server clock offset) |
-| Real-time | `socket.io-client`; events written into the RTK Query cache |
+| Real-time | `socket.io-client`; events dispatch slice actions |
 | Forms | React Hook Form + zod (the same schemas idea as the backend) |
 | Mocks | MSW (Mock Service Worker) for REST, plus a fake socket that emits the real event names |
 | Tests | Vitest + React Testing Library for components and hooks; Playwright for 3 to 5 key flows |
@@ -24,15 +24,15 @@ race lost, reconnecting) gets designed on purpose instead of discovered late.
 frontend/src/
   app/                  store.js, router.jsx, providers.jsx, AppLayout.jsx
   api/
-    baseApi.js          RTK Query base (adds token, refreshes on 401, parses the error shape)
-    socket.js           one socket client, join/leave helpers, writes events into the cache
+    client.js           fetch wrapper (adds token, refreshes on 401, parses the error shape)
+    socket.js           one socket client, join/leave helpers, dispatches events to slices
     mocks/              MSW handlers + fake socket + seed data   ← deleted when the backend lands
   features/
-    auth/               LoginPage, SignupPage, authSlice, authApi
-    auctions/           HomePage, BrowsePage, AuctionRoomPage, AuctionCard, Countdown, BidPanel, BidHistory
-    bidding/            bidsApi, MyBidsPage
-    wallet/             WalletPage, AddMoneyDialog, walletApi
-    notifications/      NotificationsPage, NotificationBell, notificationsApi
+    auth/               LoginPage, SignupPage, authSlice
+    auctions/           HomePage, BrowsePage, AuctionRoomPage, auctionsSlice, AuctionCard, Countdown, BidPanel, BidHistory
+    bidding/            bidsSlice, MyBidsPage
+    wallet/             WalletPage, AddMoneyDialog, walletSlice
+    notifications/      NotificationsPage, NotificationBell, notificationsSlice
     watchlist/          WatchlistPage, WatchButton
     seller/             SellerDashboardPage, CreateListingWizard, ImageUploader
     admin/              AdminOverviewPage, AdminAuctionsPage, AdminUsersPage
@@ -42,7 +42,7 @@ frontend/src/
   utils/                money.js (paise ↔ ₹ formatting), time.js, mask.js
 ```
 
-Rule: a feature folder can import from `components/`, `hooks/`, `utils/` and `api/`, but **not from another feature's internals**. This mirrors the backend module boundaries.
+Rule: a feature folder can import from `components/`, `hooks/`, `utils/` and `api/`, but **not from another feature's internals**. Shared state, such as the auctions slice, is exported through the feature's `index.js`. This mirrors the backend module boundaries.
 
 ## 3. Pages
 
@@ -118,10 +118,10 @@ The header has: logo, search, Sell button, wallet balance, notification bell wit
 - One socket for the whole app, created after the session is restored.
 - `useAuctionRoom(auctionId)`:
   - joins on mount with `lastSeq`
-  - applies `auction:state` into the RTK Query cache entry for `getAuction(id)` with `updateQueryData`, ignoring old `seq`
-  - prepends `newBids` to the bid history cache
+  - applies `auction:state` to that auction in `auctionsSlice`, ignoring old `seq`
+  - prepends `newBids` to the bid history in the store
   - leaves on unmount
-- `bid:outbid`, `wallet:changed` and `notification:new` update their caches and show toasts from one place in `socket.js`.
+- `bid:outbid`, `wallet:changed` and `notification:new` update their slices and show toasts from one place in `socket.js`.
 - On reconnect: rejoin every room in use with the latest `lastSeq`.
 - `useServerClock()`: keeps a smoothed `offset` from `serverTime`; the `Countdown` component uses it.
 

@@ -13,7 +13,7 @@ The developer wants to finish the UI before starting the backend, the same way a
 
 ## Decision
 Option 3.
-- The frontend calls real URLs through RTK Query; MSW intercepts them in the browser while `VITE_USE_MOCKS=true`.
+- The frontend calls real URLs through async thunks and one API client; MSW intercepts them in the browser while `VITE_USE_MOCKS=true`.
 - When a backend module lands, its handlers are deleted **in the same pull request**. A Definition of Done checkbox enforces it.
 
 ## Consequences

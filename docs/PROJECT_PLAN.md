@@ -84,7 +84,7 @@ Working features are not enough. Every phase must also show:
 |---|---|
 | Architecture | Modular monolith: stateless web instances plus worker instances, one codebase |
 | Language | JavaScript only (no TypeScript) |
-| Frontend | React, Vite, Redux Toolkit (RTK Query), React Router, Tailwind, Socket.IO client |
+| Frontend | React, Vite, Redux Toolkit (`createAsyncThunk`), React Router, Tailwind, Socket.IO client |
 | Backend | Node.js 22, Express, Socket.IO (Redis adapter), Mongoose |
 | Database | MongoDB replica set (Atlas in the cloud, Docker locally), with transactions |
 | Redis | Pub/sub, cache, rate limits, locks, live state, BullMQ |
@@ -139,7 +139,7 @@ Targets only. The resume shows measured results, never targets.
 
 ### Phase 1: UI, part 1 (4 to 10 Jan)
 - Design tokens and the `components/ui` kit; app layout and header.
-- RTK Query base API, MSW setup, fake socket.
+- API client and store with async thunks, MSW setup, fake socket.
 - Pages: Login, Signup, Home, Browse, **Auction room** with live fake bidding.
 - **Done when:** the auction room works in mock mode with live updates, countdown, extension and race-lost states.
 
@@ -225,7 +225,7 @@ Updated at every Sunday check-in.
 
 | Phase | Dates | Status | Notes |
 |---|---|---|---|
-| Planning docs | 30 Dec | ✅ Done | All documents and 10 ADRs written |
+| Planning docs | 30 Dec | ✅ Done | All documents and 11 ADRs written |
 | Week 0: Review and setup | 30 Dec to 3 Jan | In progress | |
 | 1: UI part 1 | 4 to 10 Jan | Not started | |
 | 2: UI part 2 | 11 to 17 Jan | Not started | |
@@ -253,8 +253,9 @@ Full records are in [decisions/](decisions/).
 | 0006 | 30 Dec 2026 | Double-entry ledger with holds |
 | 0007 | 30 Dec 2026 | Transactional outbox for side effects |
 | 0008 | 30 Dec 2026 | Short access token plus rotating refresh cookie |
-| 0009 | 30 Dec 2026 | RTK Query for server state |
+| 0009 | 30 Dec 2026 | RTK Query for server state (superseded by 0011) |
 | 0010 | 30 Dec 2026 | UI first, against mocks that follow the API contract |
+| 0011 | 30 Dec 2026 | `createAsyncThunk` and normalized slices for server state |
 | | 30 Dec 2026 | Project name: BidStream |
 
 ## 14. What goes on the resume
