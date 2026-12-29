@@ -1,0 +1,190 @@
+# BidStream: API Contract
+
+The contract between frontend and backend. **The UI's mock layer follows this file exactly**, so
+the real backend can replace the mocks without UI changes. Change this file first, then the code.
+
+## Conventions
+
+| Topic | Rule |
+|---|---|
+| Base path | `/api/v1` |
+| Format | JSON. Money is integer paise (`amountPaise`). Times are ISO 8601 UTC strings. |
+| Auth | `Authorization: Bearer <accessToken>`. The refresh token is an httpOnly cookie on `/api/v1/auth`. |
+| Idempotency | `Idempotency-Key: <uuid>` is **required** on `POST /auctions/:id/bids`, `POST /wallet/topups` and `POST /auctions`. A retry with the same key returns the stored response. The same key with a different body returns `422 IDEMPOTENCY_KEY_REUSED`. |
+| Pagination | `?limit=20&cursor=<opaque>` → `{ "items": [...], "nextCursor": "…" \| null }`. Cursors, never page numbers. |
+| Request id | Every response has `X-Request-Id`. Error bodies include it too. |
+| Rate limits | `429` with a `Retry-After` header and `retryAfterSeconds` in the body |
+
+### Error shape
+```json
+{
+  "error": {
+    "code": "BID_TOO_LOW",
+    "message": "Someone bid ₹1,500 first. The minimum bid is now ₹1,550.",
+    "details": { "currentPricePaise": 150000, "minNextBidPaise": 155000 },
+    "requestId": "a1b2c3"
+  }
+}
+```
+
+### Error codes
+| HTTP | Code | When |
+|---|---|---|
+| 400 | `VALIDATION_FAILED` | Body or query fails the schema; `details.fields` lists the problems |
+| 401 | `UNAUTHENTICATED` | Missing, invalid or expired access token |
+| 401 | `INVALID_CREDENTIALS` | Wrong email or password (same message for both) |
+| 401 | `REFRESH_REUSED` | A rotated refresh token was used again; the session family is revoked |
+| 403 | `FORBIDDEN` | Logged in, but not allowed (not the owner, not an admin, banned) |
+| 403 | `SELLER_CANNOT_BID` | Bidding on your own auction |
+| 404 | `NOT_FOUND` | |
+| 409 | `EMAIL_TAKEN` | Signup with an existing email |
+| 409 | `BID_TOO_LOW` | Amount is below the current price plus the increment (including losing a race) |
+| 409 | `ALREADY_LEADING` | You are already the highest bidder |
+| 409 | `AUCTION_NOT_LIVE` | Not started, ended or cancelled; `details.status` says which |
+| 409 | `INVALID_STATE` | For example cancelling an auction that has already ended |
+| 402 | `INSUFFICIENT_FUNDS` | Not enough available balance; `details.availablePaise` and `details.neededPaise` |
+| 422 | `IDEMPOTENCY_KEY_REUSED` | Same key, different body |
+| 429 | `RATE_LIMITED` | |
+| 500 | `INTERNAL` | Unexpected; details are only in the logs |
+
+---
+
+## Auth
+
+| Method | Path | Auth | Body | Response |
+|---|---|---|---|---|
+| POST | `/auth/signup` | | `{ name, email, password }` | `201 { user, accessToken }` + refresh cookie |
+| POST | `/auth/login` | | `{ email, password }` | `200 { user, accessToken }` + refresh cookie |
+| POST | `/auth/refresh` | cookie | | `200 { user, accessToken }` + new refresh cookie |
+| POST | `/auth/logout` | cookie | | `204`, clears the cookie, revokes the family |
+| GET | `/auth/me` | ✓ | | `200 { user }` |
+
+`user` = `{ id, name, email, role, avatarUrl }`
+
+## Uploads
+
+| Method | Path | Auth | Response |
+|---|---|---|---|
+| POST | `/uploads/sign` | ✓ | `{ cloudName, apiKey, timestamp, signature, folder }`. The browser uploads straight to Cloudinary with these. |
+
+## Listings
+
+| Method | Path | Auth | Body / query | Response |
+|---|---|---|---|---|
+| POST | `/listings` | ✓ | `{ title, description, category, condition, images: [{ publicId, url, width, height }] }` | `201 { listing }` |
+| GET | `/listings/mine` | ✓ | `?cursor` | `{ items: [listing], nextCursor }` |
+| GET | `/listings/:id` | ✓ owner | | `{ listing }` |
+| PATCH | `/listings/:id` | ✓ owner | any listing field | `{ listing }`; refused while an auction for it is live |
+
+## Auctions
+
+| Method | Path | Auth | Body / query | Response |
+|---|---|---|---|---|
+| POST | `/auctions` | ✓ | `{ listingId, startingPricePaise, minIncrementPaise, startsAt, endsAt }` | `201 { auction }` |
+| GET | `/auctions` | | `?status=live\|scheduled\|ended&category=&q=&minPricePaise=&maxPricePaise=&sort=ending_soon\|newest\|most_bids&cursor=&limit=` | `{ items: [auctionCard], nextCursor }` |
+| GET | `/auctions/home` | | | `{ live: [auctionCard], endingSoon: [auctionCard], hot: [auctionCard] }` |
+| GET | `/auctions/:id` | | | `{ auction, serverTime }` |
+| GET | `/auctions/:id/bids` | | `?afterSeq=&cursor=&limit=` | `{ items: [bid], nextCursor }` |
+| POST | `/auctions/:id/cancel` | ✓ seller (before start) or admin | `{ reason }` | `{ auction }` |
+
+`auctionCard` = `{ id, title, coverImageUrl, category, currentPricePaise, bidCount, status, startsAt, endsAt }`
+
+`auction` = everything in `auctionCard` plus:
+`{ description, images, condition, seller: { id, name }, startingPricePaise, minIncrementPaise, minNextBidPaise, leaderName, seq, winnerName, finalPricePaise, viewerCount, isWatching, myHoldPaise }`
+(`isWatching` and `myHoldPaise` only appear when logged in.)
+
+## Bidding
+
+| Method | Path | Auth | Body | Response |
+|---|---|---|---|---|
+| POST | `/auctions/:id/bids` | ✓ + `Idempotency-Key` | `{ amountPaise }` | `201 { bid, auction }` |
+| GET | `/me/bids` | ✓ | `?status=leading\|outbid\|won\|lost&cursor` | `{ items: [{ auction: auctionCard, myTopBidPaise, state }], nextCursor }` |
+| PUT | `/auctions/:id/autobid` | ✓ | `{ maxPaise }` | `{ autoBid }` (stretch) |
+| DELETE | `/auctions/:id/autobid` | ✓ | | `204` (stretch) |
+
+`bid` = `{ id, seq, amountPaise, bidderName, source, createdAt }`
+
+Errors: `BID_TOO_LOW`, `ALREADY_LEADING`, `AUCTION_NOT_LIVE`, `SELLER_CANNOT_BID`, `INSUFFICIENT_FUNDS`, `RATE_LIMITED`.
+
+## Watchlist
+
+| Method | Path | Auth | Response |
+|---|---|---|---|
+| PUT | `/auctions/:id/watch` | ✓ | `204` |
+| DELETE | `/auctions/:id/watch` | ✓ | `204` |
+| GET | `/me/watchlist` | ✓ | `{ items: [auctionCard], nextCursor }` |
+
+## Wallet and payments
+
+| Method | Path | Auth | Body | Response |
+|---|---|---|---|---|
+| GET | `/wallet` | ✓ | | `{ availablePaise, heldPaise, holds: [{ auction: auctionCard, amountPaise }] }` |
+| GET | `/wallet/transactions` | ✓ | `?cursor` | `{ items: [{ id, type, amountPaise, balanceAfterPaise, ref, createdAt }], nextCursor }` |
+| POST | `/wallet/topups` | ✓ + `Idempotency-Key` | `{ amountPaise }` (₹100 to ₹1,00,000) | `201 { paymentId, razorpayOrderId, razorpayKeyId, amountPaise }` |
+| POST | `/wallet/topups/:paymentId/verify` | ✓ | `{ razorpayPaymentId, razorpaySignature }` | `{ status }`. The wallet is credited by the webhook, not by this call. |
+| POST | `/webhooks/razorpay` | HMAC signature | Razorpay event | `200` straight away |
+
+## Notifications
+
+| Method | Path | Auth | Body | Response |
+|---|---|---|---|---|
+| GET | `/notifications` | ✓ | `?cursor` | `{ items: [notification], nextCursor }` |
+| GET | `/notifications/unread-count` | ✓ | | `{ count }` |
+| POST | `/notifications/read` | ✓ | `{ ids: [...] }` or `{ all: true }` | `204` |
+
+`notification` = `{ id, type, data, readAt, createdAt }`
+
+## Seller
+
+| Method | Path | Auth | Response |
+|---|---|---|---|
+| GET | `/seller/summary` | ✓ | `{ liveCount, scheduledCount, soldCount, earningsPaise }` |
+| GET | `/seller/auctions` | ✓ | `?status&cursor` → `{ items: [auctionCard + { winnerName, finalPricePaise }], nextCursor }` |
+
+## Admin (role `admin`)
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/admin/overview` | | `{ liveAuctions, bidsPerMinute, sockets, queues: [{ name, waiting, active, failed }] }` |
+| GET | `/admin/auctions` | `?status&q&cursor` | paginated auctions |
+| POST | `/admin/auctions/:id/cancel` | `{ reason }` | `{ auction }` |
+| GET | `/admin/users` | `?q&cursor` | paginated users |
+| PATCH | `/admin/users/:id` | `{ status: 'active' \| 'banned' }` | `{ user }` |
+| POST | `/admin/jobs/:queue/:jobId/retry` | | `204` |
+| GET | `/admin/queues` | | bull-board UI (HTML) |
+
+## Health and metrics
+
+| Method | Path | Response |
+|---|---|---|
+| GET | `/health/live` | `200 { status: 'ok' }` while the process runs |
+| GET | `/health/ready` | `200` when MongoDB and Redis respond, otherwise `503` with which one failed |
+| GET | `/metrics` | Prometheus text. Protected by a token; not public. |
+
+---
+
+## Socket.IO
+
+Connect to the same origin with `io({ transports: ['websocket'], auth: { token } })`. The token is
+optional: guests can watch auctions, but only logged-in users get a `user:<id>` room.
+
+### Client → server (with acknowledgement)
+| Event | Payload | Ack |
+|---|---|---|
+| `auction:join` | `{ auctionId, lastSeq }` | `{ ok: true, state, missedBids: [bid] }` or `{ ok: false, error: { code } }` |
+| `auction:leave` | `{ auctionId }` | `{ ok: true }` |
+
+### Server → client
+| Event | Room | Payload | When |
+|---|---|---|---|
+| `auction:state` | `auction:<id>` | `{ auctionId, seq, currentPricePaise, minNextBidPaise, leaderName, bidCount, endsAt, status, viewerCount, serverTime, newBids: [bid] }` | At most every 250 ms while bids arrive; immediately on start, extension and end |
+| `auction:ended` | `auction:<id>` | `{ auctionId, status, winnerName, finalPricePaise }` | On close |
+| `auction:viewers` | `auction:<id>` | `{ auctionId, viewerCount }` | Every 5 s when the count changed |
+| `bid:outbid` | `user:<id>` | `{ auctionId, title, currentPricePaise, minNextBidPaise }` | Straight away when you lose the lead (the in-app notification comes later, debounced) |
+| `wallet:changed` | `user:<id>` | `{ availablePaise, heldPaise }` | After any ledger change for this user |
+| `notification:new` | `user:<id>` | `notification` | New notification |
+| `session:expired` | socket | `{}` | Access token expired; the client refreshes and reconnects |
+
+**Client rules:**
+- Ignore any `auction:state` whose `seq` is at or below the one you have.
+- On reconnect, call `auction:join` again with your `lastSeq`.

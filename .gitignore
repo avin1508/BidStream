@@ -1,0 +1,22 @@
+# Dependencies and builds
+node_modules/
+dist/
+build/
+coverage/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local assistant files
+CLAUDE.md
+.claude/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Load-test raw output (reports in docs/load-tests are kept)
+ops/k6/out/
