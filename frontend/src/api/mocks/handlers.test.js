@@ -1,11 +1,4 @@
-import { setupServer } from 'msw/node'
 import { request } from '../client.js'
-import { handlers } from './handlers.js'
-
-const server = setupServer(...handlers)
-
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-afterAll(() => server.close())
 
 test('GET /auctions/home returns the three lists from API.md', async () => {
   const home = await request('/auctions/home')
