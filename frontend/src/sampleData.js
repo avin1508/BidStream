@@ -33,9 +33,14 @@ export const sampleAuctions = [
   sampleCard({ id: '14', title: 'Antique Wall Clock', emoji: '🕰️', category: 'collectibles', startingPricePaise: 300000, currentPricePaise: 890000, bidCount: 31, status: 'settled', startsIn: -3000, endsIn: -1500 }),
   sampleCard({ id: '15', title: 'Ceramic Vase', emoji: '🏺', category: 'home', startingPricePaise: 200000, currentPricePaise: null, bidCount: 0, status: 'unsold', startsIn: -2800, endsIn: -1400 }),
   sampleCard({ id: '16', title: 'Marble Chess Set', emoji: '♟️', category: 'other', startingPricePaise: 250000, currentPricePaise: 340000, bidCount: 5, status: 'cancelled', startsIn: -200, endsIn: 100 }),
+  sampleCard({ id: '19', title: 'Sitar', emoji: '🪕', category: 'other', startingPricePaise: 700000, currentPricePaise: 950000, bidCount: 8, status: 'live', startsIn: -300, endsIn: 500 }),
+  sampleCard({ id: '20', title: 'Pashmina Shawl', emoji: '🧣', category: 'fashion', startingPricePaise: 450000, currentPricePaise: null, bidCount: 0, status: 'scheduled', startsIn: 240, endsIn: 1700 }),
   sampleCard({ id: '18', title: 'Study Lamp', emoji: '💡', category: 'home', startingPricePaise: 40000, currentPricePaise: 75000, bidCount: 7, status: 'settled', startsIn: -5000, endsIn: -3000 }),
   sampleCard({ id: '17', title: 'Tennis Racket', emoji: '🎾', category: 'sports', startingPricePaise: 100000, currentPricePaise: 260000, bidCount: 12, status: 'settled', startsIn: -4000, endsIn: -2000 }),
 ]
+
+// Rahul (sampleUser) sells these.
+const MY_AUCTION_IDS = ['15', '18', '19', '20']
 
 const MIN_INCREMENT_PAISE = 5000
 const SAMPLE_BIDDERS = ['Ri***a', 'Ka***r', 'Pr***a', 'Am***t']
@@ -59,7 +64,9 @@ export function getSampleAuction(id) {
       { publicId: `${id}-3`, url: coverImage('📦'), width: 400, height: 300 },
     ],
     condition: 'good',
-    seller: { id: 'u2', name: 'Meera Shah' },
+    seller: MY_AUCTION_IDS.includes(id)
+      ? { id: sampleUser.id, name: sampleUser.name }
+      : { id: 'u2', name: 'Meera Shah' },
     minIncrementPaise: MIN_INCREMENT_PAISE,
     minNextBidPaise: hasBids ? currentPricePaise + MIN_INCREMENT_PAISE : startingPricePaise,
     leaderName: hasBids ? SAMPLE_BIDDERS[0] : null,
@@ -113,12 +120,12 @@ export const sampleWallet = {
 // Shape: items of GET /wallet/transactions, newest first. `amountPaise` is signed.
 // prettier-ignore
 export const sampleTransactions = [
-  { id: 't6', type: 'hold', amountPaise: -230000, balanceAfterPaise: 1200000, ref: { kind: 'bid', id: 'b9' }, createdAt: minutesFromNow(-40) },
-  { id: 't5', type: 'release', amountPaise: 420000, balanceAfterPaise: 1430000, ref: { kind: 'bid', id: 'b8' }, createdAt: minutesFromNow(-55) },
-  { id: 't4', type: 'hold', amountPaise: -420000, balanceAfterPaise: 1010000, ref: { kind: 'bid', id: 'b8' }, createdAt: minutesFromNow(-60) },
-  { id: 't3', type: 'capture', amountPaise: -890000, balanceAfterPaise: 1430000, ref: { kind: 'auction', id: '14' }, createdAt: minutesFromNow(-1500) },
-  { id: 't2', type: 'hold', amountPaise: -890000, balanceAfterPaise: 1430000, ref: { kind: 'bid', id: 'b7' }, createdAt: minutesFromNow(-1600) },
-  { id: 't1', type: 'topup', amountPaise: 2320000, balanceAfterPaise: 2320000, ref: { kind: 'payment', id: 'p1' }, createdAt: minutesFromNow(-4000) },
+  { id: 't6', type: 'hold', amountPaise: -230000, balanceAfterPaise: 1200000, ref: { kind: 'bid', id: 'b9' }, title: 'Leather Travel Bag', createdAt: minutesFromNow(-40) },
+  { id: 't5', type: 'release', amountPaise: 420000, balanceAfterPaise: 1430000, ref: { kind: 'bid', id: 'b8' }, title: 'Vintage HMT Watch, 1978', createdAt: minutesFromNow(-55) },
+  { id: 't4', type: 'hold', amountPaise: -420000, balanceAfterPaise: 1010000, ref: { kind: 'bid', id: 'b8' }, title: 'Vintage HMT Watch, 1978', createdAt: minutesFromNow(-60) },
+  { id: 't3', type: 'capture', amountPaise: -890000, balanceAfterPaise: 1430000, ref: { kind: 'auction', id: '14' }, title: 'Antique Wall Clock', createdAt: minutesFromNow(-1500) },
+  { id: 't2', type: 'hold', amountPaise: -890000, balanceAfterPaise: 1430000, ref: { kind: 'bid', id: 'b7' }, title: 'Antique Wall Clock', createdAt: minutesFromNow(-1600) },
+  { id: 't1', type: 'topup', amountPaise: 2320000, balanceAfterPaise: 2320000, ref: { kind: 'payment', id: 'p1' }, title: null, createdAt: minutesFromNow(-4000) },
 ]
 
 // Shape: `notification` in docs/API.md, newest first
@@ -131,3 +138,17 @@ export const sampleNotifications = [
   { id: 'n6', type: 'sold', data: { auctionId: '18', title: 'Study Lamp', pricePaise: 75000 }, readAt: minutesFromNow(-2900), createdAt: minutesFromNow(-3000) },
   { id: 'n3', type: 'topup', data: { amountPaise: 2320000 }, readAt: null, createdAt: minutesFromNow(-4000) },
 ]
+
+// Shape: GET /seller/summary in docs/API.md. Earnings are after the 5% platform fee.
+export const sampleSellerSummary = {
+  liveCount: 1,
+  scheduledCount: 1,
+  soldCount: 1,
+  earningsPaise: 71250,
+}
+
+// Shape: items of GET /seller/auctions
+export const sampleSellerAuctions = MY_AUCTION_IDS.map((id) => {
+  const { winnerName, finalPricePaise } = getSampleAuction(id)
+  return { ...pickAuction(id), winnerName, finalPricePaise }
+})

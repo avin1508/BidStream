@@ -125,10 +125,15 @@ Errors: `BID_TOO_LOW`, `ALREADY_LEADING`, `AUCTION_NOT_LIVE`, `SELLER_CANNOT_BID
 | Method | Path | Auth | Body | Response |
 |---|---|---|---|---|
 | GET | `/wallet` | ✓ | | `{ availablePaise, heldPaise, holds: [{ auction: auctionCard, amountPaise }] }` |
-| GET | `/wallet/transactions` | ✓ | `?cursor` | `{ items: [{ id, type, amountPaise, balanceAfterPaise, ref, createdAt }], nextCursor }` |
+| GET | `/wallet/transactions` | ✓ | `?cursor` | `{ items: [{ id, type, amountPaise, balanceAfterPaise, ref, title, createdAt }], nextCursor }` |
 | POST | `/wallet/topups` | ✓ + `Idempotency-Key` | `{ amountPaise }` (₹100 to ₹1,00,000) | `201 { paymentId, razorpayOrderId, razorpayKeyId, amountPaise }` |
 | POST | `/wallet/topups/:paymentId/verify` | ✓ | `{ razorpayPaymentId, razorpaySignature }` | `{ status }`. The wallet is credited by the webhook, not by this call. |
 | POST | `/webhooks/razorpay` | HMAC signature | Razorpay event | `200` straight away |
+
+Wallet transactions:
+- `amountPaise` is signed from the user's side: negative for `hold` and for the buyer's `capture`, positive for `topup`, `release`, `refund` and the seller's `capture`.
+- `balanceAfterPaise` is the available balance. A buyer's `capture` takes held money, so it does not change it.
+- `title` is the auction's title, or `null` for a `topup`.
 
 ## Notifications
 
@@ -139,6 +144,13 @@ Errors: `BID_TOO_LOW`, `ALREADY_LEADING`, `AUCTION_NOT_LIVE`, `SELLER_CANNOT_BID
 | POST | `/notifications/read` | ✓ | `{ ids: [...] }` or `{ all: true }` | `204` |
 
 `notification` = `{ id, type, data, readAt, createdAt }`
+
+| `type` | `data` |
+|---|---|
+| `outbid` | `{ auctionId, title, pricePaise }` (the new current price) |
+| `ending_soon` | `{ auctionId, title }` |
+| `won`, `lost`, `sold` | `{ auctionId, title, pricePaise }` (the final price) |
+| `topup` | `{ amountPaise }` |
 
 ## Seller
 

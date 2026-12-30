@@ -28,6 +28,7 @@ export function WalletPage() {
         amountPaise,
         balanceAfterPaise: availablePaise,
         ref: { kind: 'payment', id },
+        title: null,
         createdAt: new Date().toISOString(),
       },
       ...transactions,

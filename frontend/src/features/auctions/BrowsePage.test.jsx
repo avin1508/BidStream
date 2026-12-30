@@ -71,7 +71,7 @@ test('Load more shows the next auctions', async () => {
   renderBrowse()
   await userEvent.click(screen.getByRole('button', { name: 'Load more' }))
 
-  expect(cardTitles()).toHaveLength(11)
+  expect(cardTitles()).toHaveLength(12)
   expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument()
 })
 

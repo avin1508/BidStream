@@ -2,6 +2,7 @@ import { AuctionRoomPage, BrowsePage, HomePage } from '../features/auctions/inde
 import { LoginPage, SignupPage } from '../features/auth/index.js'
 import { MyBidsPage } from '../features/bidding/index.js'
 import { NotificationsPage } from '../features/notifications/index.js'
+import { CreateListingPage, SellerDashboardPage } from '../features/seller/index.js'
 import { WalletPage } from '../features/wallet/index.js'
 import { WatchlistPage } from '../features/watchlist/index.js'
 import { AppLayout } from './AppLayout.jsx'
@@ -21,6 +22,8 @@ export const routes = [
       { path: 'me/watchlist', element: <WatchlistPage /> },
       { path: 'wallet', element: <WalletPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
+      { path: 'sell', element: <SellerDashboardPage /> },
+      { path: 'sell/new', element: <CreateListingPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

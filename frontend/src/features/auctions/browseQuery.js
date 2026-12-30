@@ -1,18 +1,12 @@
+import { CATEGORY_OPTIONS } from '../../components/auction/listingOptions.js'
+
 export const STATUS_OPTIONS = [
   { value: 'live', label: 'Live' },
   { value: 'scheduled', label: 'Upcoming' },
   { value: 'ended', label: 'Ended' },
 ]
 
-export const CATEGORY_OPTIONS = [
-  { value: '', label: 'All categories' },
-  { value: 'electronics', label: 'Electronics' },
-  { value: 'fashion', label: 'Fashion' },
-  { value: 'collectibles', label: 'Collectibles' },
-  { value: 'home', label: 'Home' },
-  { value: 'sports', label: 'Sports' },
-  { value: 'other', label: 'Other' },
-]
+export const CATEGORY_FILTER_OPTIONS = [{ value: '', label: 'All categories' }, ...CATEGORY_OPTIONS]
 
 export const SORT_OPTIONS = [
   { value: 'ending_soon', label: 'Ending soon' },
@@ -35,7 +29,7 @@ function readPaise(searchParams, name) {
 export function readFilters(searchParams) {
   return {
     status: readOption(searchParams, 'status', STATUS_OPTIONS),
-    category: readOption(searchParams, 'category', CATEGORY_OPTIONS),
+    category: readOption(searchParams, 'category', CATEGORY_FILTER_OPTIONS),
     sort: readOption(searchParams, 'sort', SORT_OPTIONS),
     q: searchParams.get('q') ?? '',
     minPricePaise: readPaise(searchParams, 'minPricePaise'),

@@ -1,25 +1,18 @@
-import { useId } from 'react'
+import { Field } from './Field.jsx'
 
 // `options` is a list of { value, label }.
-export function Select({ label, options, className = '', ...props }) {
-  const id = useId()
-
+export function Select({ label, error, hint, options, className, ...props }) {
   return (
-    <div className={className}>
-      <label htmlFor={id} className="block text-sm font-medium">
-        {label}
-      </label>
-      <select
-        {...props}
-        id={id}
-        className="mt-1 w-full rounded-lg border border-border bg-bg px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
+    <Field label={label} error={error} hint={hint} className={className}>
+      {(controlProps) => (
+        <select {...props} {...controlProps}>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
   )
 }

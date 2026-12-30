@@ -1,5 +1,5 @@
 import { Select } from '../../components/ui/Select.jsx'
-import { CATEGORY_OPTIONS, SORT_OPTIONS, STATUS_OPTIONS } from './browseQuery.js'
+import { CATEGORY_FILTER_OPTIONS, SORT_OPTIONS, STATUS_OPTIONS } from './browseQuery.js'
 import { PriceFilter } from './PriceFilter.jsx'
 
 // `onChange` gets only the filters that changed, for example { category: 'sports' }.
@@ -16,7 +16,7 @@ export function BrowseFilters({ filters, onChange }) {
       />
       <Select
         label="Category"
-        options={CATEGORY_OPTIONS}
+        options={CATEGORY_FILTER_OPTIONS}
         value={category}
         onChange={(event) => onChange({ category: event.target.value })}
       />

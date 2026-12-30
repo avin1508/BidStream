@@ -30,10 +30,10 @@ export function TransactionList({ transactions = [], ...listProps }) {
       }
     >
       <ul className="divide-y divide-border">
-        {transactions.map(({ id, type, amountPaise, balanceAfterPaise, createdAt }) => (
+        {transactions.map(({ id, type, title, amountPaise, balanceAfterPaise, createdAt }) => (
           <li key={id} className="flex justify-between gap-4 py-3">
             <div>
-              <p>{TYPE_LABELS[type]}</p>
+              <p>{title ? `${TYPE_LABELS[type]}: ${title}` : TYPE_LABELS[type]}</p>
               <p className="text-sm text-muted">{formatDateTime(createdAt)}</p>
             </div>
             <div className="text-right tabular-nums">

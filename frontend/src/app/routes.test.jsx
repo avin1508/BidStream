@@ -25,6 +25,8 @@ test.each([
   ['/me/watchlist', 'Watchlist'],
   ['/wallet', 'Wallet'],
   ['/notifications', 'Notifications'],
+  ['/sell', 'My auctions'],
+  ['/sell/new', 'Sell an item'],
   ['/no-such-page', 'Page not found'],
 ])('%s shows "%s"', (path, title) => {
   renderAt(path)

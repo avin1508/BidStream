@@ -1,4 +1,4 @@
-const CONDITION_LABELS = { new: 'New', like_new: 'Like new', good: 'Good', fair: 'Fair' }
+import { CONDITION_OPTIONS, getLabel } from '../../components/auction/listingOptions.js'
 
 export function AuctionDetails({ auction }) {
   return (
@@ -8,7 +8,7 @@ export function AuctionDetails({ auction }) {
       </h2>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
         <dt className="text-muted">Condition</dt>
-        <dd>{CONDITION_LABELS[auction.condition]}</dd>
+        <dd>{getLabel(CONDITION_OPTIONS, auction.condition)}</dd>
         <dt className="text-muted">Seller</dt>
         <dd>{auction.seller.name}</dd>
       </dl>
