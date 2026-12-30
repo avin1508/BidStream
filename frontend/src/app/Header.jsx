@@ -7,9 +7,14 @@ export function Header() {
         <Link to="/" className="text-xl font-bold text-accent">
           BidStream
         </Link>
-        <Link to="/auctions" className="text-muted hover:text-text">
-          Browse
-        </Link>
+        <nav className="flex items-center gap-6">
+          <Link to="/auctions" className="text-muted hover:text-text">
+            Browse
+          </Link>
+          <Link to="/login" className="text-muted hover:text-text">
+            Log in
+          </Link>
+        </nav>
       </div>
     </header>
   )

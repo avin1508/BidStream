@@ -18,6 +18,8 @@ test.each([
   ['/', 'Home'],
   ['/auctions', 'Browse'],
   ['/auctions/42', 'Auction Room'],
+  ['/login', 'Log in'],
+  ['/signup', 'Create your account'],
   ['/no-such-page', 'Page not found'],
 ])('%s shows "%s"', (path, title) => {
   renderAt(path)

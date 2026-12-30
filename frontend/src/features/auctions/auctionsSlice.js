@@ -36,7 +36,7 @@ const toId = (auction) => auction.id
 
 const auctionsSlice = createSlice({
   name: 'auctions',
-  initialState,  
+  initialState,
   reducers: {},
   extraReducers: (builder) => {
     builder
