@@ -1,3 +1,9 @@
+import {
+  AdminAuctionsPage,
+  AdminLayout,
+  AdminOverviewPage,
+  AdminUsersPage,
+} from '../features/admin/index.js'
 import { AuctionRoomPage, BrowsePage, HomePage } from '../features/auctions/index.js'
 import { LoginPage, SignupPage } from '../features/auth/index.js'
 import { MyBidsPage } from '../features/bidding/index.js'
@@ -24,6 +30,15 @@ export const routes = [
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'sell', element: <SellerDashboardPage /> },
       { path: 'sell/new', element: <CreateListingPage /> },
+      {
+        path: 'admin',
+        element: <AdminLayout />,
+        children: [
+          { index: true, element: <AdminOverviewPage /> },
+          { path: 'auctions', element: <AdminAuctionsPage /> },
+          { path: 'users', element: <AdminUsersPage /> },
+        ],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

@@ -1,9 +1,11 @@
-import { useNavigate, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 
 export function SearchBox({ className = '' }) {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const query = searchParams.get('q') ?? ''
+  const { pathname } = useLocation()
+  // The admin pages use ?q= too, for their own search.
+  const query = pathname === '/auctions' ? (searchParams.get('q') ?? '') : ''
 
   const handleSubmit = (event) => {
     event.preventDefault()

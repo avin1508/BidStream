@@ -27,6 +27,9 @@ test.each([
   ['/notifications', 'Notifications'],
   ['/sell', 'My auctions'],
   ['/sell/new', 'Sell an item'],
+  ['/admin', 'Overview'],
+  ['/admin/auctions', 'Auctions'],
+  ['/admin/users', 'Users'],
   ['/no-such-page', 'Page not found'],
 ])('%s shows "%s"', (path, title) => {
   renderAt(path)

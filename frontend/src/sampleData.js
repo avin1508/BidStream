@@ -152,3 +152,45 @@ export const sampleSellerAuctions = MY_AUCTION_IDS.map((id) => {
   const { winnerName, finalPricePaise } = getSampleAuction(id)
   return { ...pickAuction(id), winnerName, finalPricePaise }
 })
+
+// Shape: GET /admin/overview in docs/API.md
+export const sampleAdminOverview = {
+  liveAuctions: 12,
+  bidsPerMinute: 340,
+  sockets: 1284,
+  queues: [
+    { name: 'auction-lifecycle', waiting: 14, active: 1, failed: 0 },
+    { name: 'settlement', waiting: 0, active: 1, failed: 0 },
+    { name: 'notifications', waiting: 32, active: 5, failed: 0 },
+    { name: 'email', waiting: 8, active: 2, failed: 3 },
+  ],
+}
+
+// Shape: `user` in docs/API.md plus `status`
+export const sampleAdminUsers = [
+  { ...sampleUser, status: 'active' },
+  {
+    id: 'u2',
+    name: 'Meera Shah',
+    email: 'meera@example.com',
+    role: 'user',
+    avatarUrl: null,
+    status: 'active',
+  },
+  {
+    id: 'u3',
+    name: 'Karan Kumar',
+    email: 'karan@example.com',
+    role: 'user',
+    avatarUrl: null,
+    status: 'active',
+  },
+  {
+    id: 'u4',
+    name: 'Amit Bhatt',
+    email: 'amit@example.com',
+    role: 'user',
+    avatarUrl: null,
+    status: 'banned',
+  },
+]
