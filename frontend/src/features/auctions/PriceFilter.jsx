@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button.jsx'
 import { Input } from '../../components/ui/Input.jsx'
-import { rupeesToPaise } from '../../utils/money.js'
+import { paiseToRupees, rupeesToPaise } from '../../utils/money.js'
 
-const toRupees = (paise) => (paise === null ? '' : String(paise / 100))
+const toText = (paise) => (paise === null ? '' : paiseToRupees(paise))
 
 export function PriceFilter({ minPricePaise, maxPricePaise, onApply }) {
-  const [min, setMin] = useState(toRupees(minPricePaise))
-  const [max, setMax] = useState(toRupees(maxPricePaise))
+  const [min, setMin] = useState(toText(minPricePaise))
+  const [max, setMax] = useState(toText(maxPricePaise))
   const [error, setError] = useState(null)
 
   const handleSubmit = (event) => {

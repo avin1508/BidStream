@@ -1,16 +1,22 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { Provider } from 'react-redux'
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router'
+import { store } from '../../app/store.js'
 import { AuctionRoom } from './AuctionRoom.jsx'
 import { AuctionRoomPage } from './index.js'
 
-function renderRoom(id) {
+function renderRoom(id, user = { id: 'u1' }) {
   render(
-    <MemoryRouter initialEntries={[`/auctions/${id}`]}>
-      <Routes>
-        <Route path="/auctions/:id" element={<AuctionRoomPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[`/auctions/${id}`]}>
+        <Routes>
+          <Route element={<Outlet context={{ user }} />}>
+            <Route path="/auctions/:id" element={<AuctionRoomPage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </Provider>,
   )
 }
 
@@ -57,4 +63,20 @@ test('a failed load shows the message and a retry button', async () => {
   render(<AuctionRoom status="failed" errorMessage="Server is down" onRetry={onRetry} />)
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
   expect(onRetry).toHaveBeenCalledTimes(1)
+})
+
+test('an accepted bid raises the price and makes me the leader', async () => {
+  renderRoom('1')
+  await userEvent.click(screen.getByRole('button', { name: 'Place bid' }))
+
+  expect(await screen.findByText("✓ You're the highest bidder")).toBeInTheDocument()
+  expect(screen.getByText('24 bids · Ra***l leads')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Place bid' })).toBeDisabled()
+})
+
+test('Watch switches on and off', async () => {
+  renderRoom('1')
+  await userEvent.click(screen.getByRole('button', { name: '♡ Watch' }))
+  await userEvent.click(screen.getByRole('button', { name: '♥ Watching' }))
+  expect(screen.getByRole('button', { name: '♡ Watch' })).toBeInTheDocument()
 })

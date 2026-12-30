@@ -17,7 +17,7 @@ export function AppLayout() {
         onLogout={() => setUser(null)}
       />
       <main className="mx-auto max-w-6xl px-4 py-8">
-        <Outlet />
+        <Outlet context={{ user }} />
       </main>
       <ToastList />
     </>
