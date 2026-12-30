@@ -21,6 +21,8 @@ test.each([
   ['/auctions/42', 'Auction not found'],
   ['/login', 'Log in'],
   ['/signup', 'Create your account'],
+  ['/me/bids', 'My bids'],
+  ['/me/watchlist', 'Watchlist'],
   ['/no-such-page', 'Page not found'],
 ])('%s shows "%s"', (path, title) => {
   renderAt(path)

@@ -13,7 +13,7 @@ the real backend can replace the mocks without UI changes. Change this file firs
 | Idempotency | `Idempotency-Key: <uuid>` is **required** on `POST /auctions/:id/bids`, `POST /wallet/topups` and `POST /auctions`. A retry with the same key returns the stored response. The same key with a different body returns `422 IDEMPOTENCY_KEY_REUSED`. |
 | Pagination | `?limit=20&cursor=<opaque>` → `{ "items": [...], "nextCursor": "…" \| null }`. Cursors, never page numbers. |
 | Request id | Every response has `X-Request-Id`. Error bodies include it too. |
-| Rate limits | `429` with a `Retry-After` header and `retryAfterSeconds` in the body |
+| Rate limits | `429` with a `Retry-After` header and `error.details.retryAfterSeconds` in the body |
 
 ### Error shape
 ```json

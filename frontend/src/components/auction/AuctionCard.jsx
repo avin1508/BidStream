@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Price } from '../../components/ui/Price.jsx'
+import { Price } from '../ui/Price.jsx'
 import { describePrice } from './auctionPrice.js'
 import { AuctionStatusBadge } from './AuctionStatusBadge.jsx'
 

@@ -1,6 +1,6 @@
 import { Price } from '../../components/ui/Price.jsx'
-import { describePrice } from './auctionPrice.js'
-import { AuctionStatusBadge } from './AuctionStatusBadge.jsx'
+import { describePrice } from '../../components/auction/auctionPrice.js'
+import { AuctionStatusBadge } from '../../components/auction/AuctionStatusBadge.jsx'
 import { Countdown } from './Countdown.jsx'
 
 function describeBids({ status, bidCount, leaderName, winnerName }) {

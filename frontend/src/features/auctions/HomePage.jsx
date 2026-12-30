@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { ErrorState } from '../../components/ui/ErrorState.jsx'
 import { Skeleton } from '../../components/ui/Skeleton.jsx'
 import { StoreAuctionCard } from './StoreAuctionCard.jsx'
-import { AUCTION_GRID_CLASSES } from './auctionGrid.js'
+import { AUCTION_GRID_CLASSES } from '../../components/auction/auctionGrid.js'
 import { fetchHome, selectHome } from './auctionsSlice.js'
 
 const SECTIONS = [

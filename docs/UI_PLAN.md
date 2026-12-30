@@ -29,13 +29,14 @@ frontend/src/
     mocks/              MSW handlers + fake socket + seed data   ← deleted when the backend lands
   features/
     auth/               LoginPage, SignupPage, authSlice
-    auctions/           HomePage, BrowsePage, AuctionRoomPage, auctionsSlice, AuctionCard, Countdown, BidPanel, BidHistory
+    auctions/           HomePage, BrowsePage, AuctionRoomPage, auctionsSlice, Countdown, BidPanel, BidHistory
     bidding/            bidsSlice, MyBidsPage
     wallet/             WalletPage, AddMoneyDialog, walletSlice
     notifications/      NotificationsPage, NotificationBell, notificationsSlice
     watchlist/          WatchlistPage, WatchButton
     seller/             SellerDashboardPage, CreateListingWizard, ImageUploader
     admin/              AdminOverviewPage, AdminAuctionsPage, AdminUsersPage
+  components/auction/   AuctionCard, AuctionStatusBadge, price label (shared by several features, no store)
   components/ui/        Button, Input, Select, Dialog, Toast, Skeleton, Badge, Tabs, Avatar,
                         EmptyState, ErrorState, Price, RelativeTime, Spinner
   hooks/                useServerClock, useOnlineStatus, useDocumentTitle, useMediaQuery

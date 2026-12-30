@@ -37,6 +37,7 @@ export const sampleAuctions = [
   sampleCard({ id: '14', title: 'Antique Wall Clock', emoji: '🕰️', category: 'collectibles', startingPricePaise: 300000, currentPricePaise: 890000, bidCount: 31, status: 'settled', startsIn: -3000, endsIn: -1500 }),
   sampleCard({ id: '15', title: 'Ceramic Vase', emoji: '🏺', category: 'home', startingPricePaise: 200000, currentPricePaise: null, bidCount: 0, status: 'unsold', startsIn: -2800, endsIn: -1400 }),
   sampleCard({ id: '16', title: 'Marble Chess Set', emoji: '♟️', category: 'other', startingPricePaise: 250000, currentPricePaise: 340000, bidCount: 5, status: 'cancelled', startsIn: -200, endsIn: 100 }),
+  sampleCard({ id: '17', title: 'Tennis Racket', emoji: '🎾', category: 'sports', startingPricePaise: 100000, currentPricePaise: 260000, bidCount: 12, status: 'settled', startsIn: -4000, endsIn: -2000 }),
 ]
 
 const MIN_INCREMENT_PAISE = 5000
@@ -91,3 +92,16 @@ export function getSampleBids(id) {
     createdAt: new Date(newestAt - i * 25_000).toISOString(),
   }))
 }
+
+const pickAuction = (id) => sampleAuctions.find((auction) => auction.id === id)
+
+// Shape: items of GET /me/bids in docs/API.md
+export const sampleMyBids = [
+  { auction: pickAuction('7'), myTopBidPaise: 230000, state: 'leading' },
+  { auction: pickAuction('1'), myTopBidPaise: 420000, state: 'outbid' },
+  { auction: pickAuction('8'), myTopBidPaise: 450000, state: 'outbid' },
+  { auction: pickAuction('14'), myTopBidPaise: 890000, state: 'won' },
+  { auction: pickAuction('17'), myTopBidPaise: 240000, state: 'lost' },
+]
+
+export const sampleWatchlist = ['1', '5', '12', '14'].map(pickAuction)
