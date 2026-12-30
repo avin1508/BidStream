@@ -23,6 +23,8 @@ test.each([
   ['/signup', 'Create your account'],
   ['/me/bids', 'My bids'],
   ['/me/watchlist', 'Watchlist'],
+  ['/wallet', 'Wallet'],
+  ['/notifications', 'Notifications'],
   ['/no-such-page', 'Page not found'],
 ])('%s shows "%s"', (path, title) => {
   renderAt(path)
@@ -33,4 +35,21 @@ test('the Browse link in the header opens the browse page', async () => {
   renderAt('/')
   await userEvent.click(screen.getByRole('link', { name: 'Browse' }))
   expect(await screen.findByRole('heading', { name: 'Browse' })).toBeInTheDocument()
+})
+
+test('reading notifications lowers the count on the bell', async () => {
+  renderAt('/notifications')
+  expect(screen.getByRole('link', { name: 'Notifications, 3 unread' })).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Mark all as read' }))
+  expect(screen.getByRole('link', { name: 'Notifications' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Mark all as read' })).toBeDisabled()
+})
+
+test('opening one notification reads only that one', async () => {
+  renderAt('/notifications')
+  await userEvent.click(screen.getByRole('link', { name: /You were outbid on Vintage HMT Watch/ }))
+
+  expect(await screen.findByRole('heading', { name: /HMT Watch/ })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Notifications, 2 unread' })).toBeInTheDocument()
 })

@@ -32,7 +32,12 @@ test('reads the filters from the URL, and ignores a value it does not know', () 
 
   expect(screen.getByLabelText('Status')).toHaveValue('ended')
   expect(screen.getByLabelText('Sort by')).toHaveValue('ending_soon')
-  expect(cardTitles()).toEqual(['Tennis Racket', 'Antique Wall Clock', 'Ceramic Vase'])
+  expect(cardTitles()).toEqual([
+    'Study Lamp',
+    'Tennis Racket',
+    'Antique Wall Clock',
+    'Ceramic Vase',
+  ])
 })
 
 test('the price filter takes rupees and puts paise in the URL', async () => {

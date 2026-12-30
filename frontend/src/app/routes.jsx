@@ -1,6 +1,8 @@
 import { AuctionRoomPage, BrowsePage, HomePage } from '../features/auctions/index.js'
 import { LoginPage, SignupPage } from '../features/auth/index.js'
 import { MyBidsPage } from '../features/bidding/index.js'
+import { NotificationsPage } from '../features/notifications/index.js'
+import { WalletPage } from '../features/wallet/index.js'
 import { WatchlistPage } from '../features/watchlist/index.js'
 import { AppLayout } from './AppLayout.jsx'
 import { NotFoundPage } from './NotFoundPage.jsx'
@@ -17,6 +19,8 @@ export const routes = [
       { path: 'signup', element: <SignupPage /> },
       { path: 'me/bids', element: <MyBidsPage /> },
       { path: 'me/watchlist', element: <WatchlistPage /> },
+      { path: 'wallet', element: <WalletPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

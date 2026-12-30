@@ -9,10 +9,6 @@ export const sampleUser = {
   avatarUrl: null,
 }
 
-export const sampleWallet = { availablePaise: 1200000, heldPaise: 425000, holds: [] }
-
-export const sampleUnreadCount = 3
-
 function sampleCard({ emoji, startsIn, endsIn, ...card }) {
   return {
     rev: card.bidCount + 1,
@@ -37,6 +33,7 @@ export const sampleAuctions = [
   sampleCard({ id: '14', title: 'Antique Wall Clock', emoji: '🕰️', category: 'collectibles', startingPricePaise: 300000, currentPricePaise: 890000, bidCount: 31, status: 'settled', startsIn: -3000, endsIn: -1500 }),
   sampleCard({ id: '15', title: 'Ceramic Vase', emoji: '🏺', category: 'home', startingPricePaise: 200000, currentPricePaise: null, bidCount: 0, status: 'unsold', startsIn: -2800, endsIn: -1400 }),
   sampleCard({ id: '16', title: 'Marble Chess Set', emoji: '♟️', category: 'other', startingPricePaise: 250000, currentPricePaise: 340000, bidCount: 5, status: 'cancelled', startsIn: -200, endsIn: 100 }),
+  sampleCard({ id: '18', title: 'Study Lamp', emoji: '💡', category: 'home', startingPricePaise: 40000, currentPricePaise: 75000, bidCount: 7, status: 'settled', startsIn: -5000, endsIn: -3000 }),
   sampleCard({ id: '17', title: 'Tennis Racket', emoji: '🎾', category: 'sports', startingPricePaise: 100000, currentPricePaise: 260000, bidCount: 12, status: 'settled', startsIn: -4000, endsIn: -2000 }),
 ]
 
@@ -105,3 +102,32 @@ export const sampleMyBids = [
 ]
 
 export const sampleWatchlist = ['1', '5', '12', '14'].map(pickAuction)
+
+// Shape: GET /wallet in docs/API.md
+export const sampleWallet = {
+  availablePaise: 1200000,
+  heldPaise: 230000,
+  holds: [{ auction: pickAuction('7'), amountPaise: 230000 }],
+}
+
+// Shape: items of GET /wallet/transactions, newest first. `amountPaise` is signed.
+// prettier-ignore
+export const sampleTransactions = [
+  { id: 't6', type: 'hold', amountPaise: -230000, balanceAfterPaise: 1200000, ref: { kind: 'bid', id: 'b9' }, createdAt: minutesFromNow(-40) },
+  { id: 't5', type: 'release', amountPaise: 420000, balanceAfterPaise: 1430000, ref: { kind: 'bid', id: 'b8' }, createdAt: minutesFromNow(-55) },
+  { id: 't4', type: 'hold', amountPaise: -420000, balanceAfterPaise: 1010000, ref: { kind: 'bid', id: 'b8' }, createdAt: minutesFromNow(-60) },
+  { id: 't3', type: 'capture', amountPaise: -890000, balanceAfterPaise: 1430000, ref: { kind: 'auction', id: '14' }, createdAt: minutesFromNow(-1500) },
+  { id: 't2', type: 'hold', amountPaise: -890000, balanceAfterPaise: 1430000, ref: { kind: 'bid', id: 'b7' }, createdAt: minutesFromNow(-1600) },
+  { id: 't1', type: 'topup', amountPaise: 2320000, balanceAfterPaise: 2320000, ref: { kind: 'payment', id: 'p1' }, createdAt: minutesFromNow(-4000) },
+]
+
+// Shape: `notification` in docs/API.md, newest first
+// prettier-ignore
+export const sampleNotifications = [
+  { id: 'n1', type: 'outbid', data: { auctionId: '1', title: 'Vintage HMT Watch, 1978', pricePaise: 425000 }, readAt: null, createdAt: minutesFromNow(-1) },
+  { id: 'n2', type: 'ending_soon', data: { auctionId: '1', title: 'Vintage HMT Watch, 1978' }, readAt: null, createdAt: minutesFromNow(-2) },
+  { id: 'n4', type: 'won', data: { auctionId: '14', title: 'Antique Wall Clock', pricePaise: 890000 }, readAt: minutesFromNow(-1400), createdAt: minutesFromNow(-1500) },
+  { id: 'n5', type: 'lost', data: { auctionId: '17', title: 'Tennis Racket', pricePaise: 260000 }, readAt: minutesFromNow(-1900), createdAt: minutesFromNow(-2000) },
+  { id: 'n6', type: 'sold', data: { auctionId: '18', title: 'Study Lamp', pricePaise: 75000 }, readAt: minutesFromNow(-2900), createdAt: minutesFromNow(-3000) },
+  { id: 'n3', type: 'topup', data: { amountPaise: 2320000 }, readAt: null, createdAt: minutesFromNow(-4000) },
+]

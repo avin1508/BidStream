@@ -17,3 +17,13 @@ export function formatTimeAgo(ms) {
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`
   return `${Math.floor(seconds / 86400)}d ago`
 }
+
+const dateTimeFormatter = new Intl.DateTimeFormat('en-IN', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+})
+
+// Shown in the viewer's own time zone.
+export function formatDateTime(isoString) {
+  return dateTimeFormatter.format(new Date(isoString))
+}
