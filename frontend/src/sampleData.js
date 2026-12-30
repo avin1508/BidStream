@@ -1,3 +1,5 @@
+import { auctionCards, coverImage, minutesFromNow } from './api/mocks/data.js'
+
 // Sample data for the UI phase, in the docs/API.md shapes. Deleted when the slices and API calls land.
 export const sampleUser = {
   id: 'u1',
@@ -10,3 +12,28 @@ export const sampleUser = {
 export const sampleWallet = { availablePaise: 1200000, heldPaise: 425000, holds: [] }
 
 export const sampleUnreadCount = 3
+
+function sampleCard({ emoji, startsIn, endsIn, ...card }) {
+  return {
+    rev: card.bidCount + 1,
+    coverImageUrl: coverImage(emoji),
+    startsAt: minutesFromNow(startsIn),
+    endsAt: minutesFromNow(endsIn),
+    ...card,
+  }
+}
+
+// prettier-ignore
+export const sampleAuctions = [
+  ...auctionCards,
+  sampleCard({ id: '6', title: 'Acoustic Guitar', emoji: '🎸', category: 'other', startingPricePaise: 400000, currentPricePaise: 710000, bidCount: 14, status: 'live', startsIn: -200, endsIn: 25 }),
+  sampleCard({ id: '7', title: 'Leather Travel Bag', emoji: '👜', category: 'fashion', startingPricePaise: 150000, currentPricePaise: 230000, bidCount: 6, status: 'live', startsIn: -90, endsIn: 80 }),
+  sampleCard({ id: '8', title: 'Mechanical Keyboard', emoji: '⌨️', category: 'electronics', startingPricePaise: 250000, currentPricePaise: 480000, bidCount: 17, status: 'live', startsIn: -400, endsIn: 130 }),
+  sampleCard({ id: '9', title: 'Brass Table Lamp', emoji: '💡', category: 'home', startingPricePaise: 90000, currentPricePaise: null, bidCount: 0, status: 'live', startsIn: -5, endsIn: 700 }),
+  sampleCard({ id: '10', title: 'Old Coin Set, 1950s', emoji: '🪙', category: 'collectibles', startingPricePaise: 120000, currentPricePaise: 365000, bidCount: 19, status: 'live', startsIn: -240, endsIn: 200 }),
+  sampleCard({ id: '11', title: 'Carrom Board', emoji: '🎯', category: 'sports', startingPricePaise: 180000, currentPricePaise: 200000, bidCount: 1, status: 'live', startsIn: -30, endsIn: 300 }),
+  sampleCard({ id: '12', title: 'Road Bicycle', emoji: '🚲', category: 'sports', startingPricePaise: 1200000, currentPricePaise: 2150000, bidCount: 28, status: 'live', startsIn: -500, endsIn: 400 }),
+  sampleCard({ id: '13', title: 'Vinyl Record Player', emoji: '🎵', category: 'electronics', startingPricePaise: 600000, currentPricePaise: null, bidCount: 0, status: 'scheduled', startsIn: 180, endsIn: 1600 }),
+  sampleCard({ id: '14', title: 'Antique Wall Clock', emoji: '🕰️', category: 'collectibles', startingPricePaise: 300000, currentPricePaise: 890000, bidCount: 31, status: 'settled', startsIn: -3000, endsIn: -1500 }),
+  sampleCard({ id: '15', title: 'Ceramic Vase', emoji: '🏺', category: 'home', startingPricePaise: 200000, currentPricePaise: null, bidCount: 0, status: 'unsold', startsIn: -2800, endsIn: -1400 }),
+]

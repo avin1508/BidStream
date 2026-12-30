@@ -2,7 +2,8 @@ import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { ErrorState } from '../../components/ui/ErrorState.jsx'
 import { Skeleton } from '../../components/ui/Skeleton.jsx'
-import { AuctionCard } from './AuctionCard.jsx'
+import { StoreAuctionCard } from './StoreAuctionCard.jsx'
+import { AUCTION_GRID_CLASSES } from './auctionGrid.js'
 import { fetchHome, selectHome } from './auctionsSlice.js'
 
 const SECTIONS = [
@@ -11,7 +12,7 @@ const SECTIONS = [
   { key: 'hot', title: 'Hot' },
 ]
 
-const GRID_CLASSES = 'mt-3 grid grid-cols-2 gap-4 md:grid-cols-4'
+const GRID_CLASSES = `mt-3 ${AUCTION_GRID_CLASSES}`
 
 export function HomePage() {
   const dispatch = useDispatch()
@@ -52,7 +53,7 @@ export function HomePage() {
             ) : (
               <div className={GRID_CLASSES}>
                 {home[key].map((id) => (
-                  <AuctionCard key={id} id={id} />
+                  <StoreAuctionCard key={id} id={id} />
                 ))}
               </div>
             )}

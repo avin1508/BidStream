@@ -1,11 +1,11 @@
 const MINUTE_MS = 60 * 1000
 const pageOpenedAt = Date.now()
 
-function minutesFromNow(minutes) {
+export function minutesFromNow(minutes) {
   return new Date(pageOpenedAt + minutes * MINUTE_MS).toISOString()
 }
 
-function coverImage(emoji) {
+export function coverImage(emoji) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#1f2937"/><text x="200" y="190" font-size="120" text-anchor="middle">${emoji}</text></svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
