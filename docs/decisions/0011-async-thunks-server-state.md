@@ -25,5 +25,5 @@ Option 3.
 - One socket event updates one record, and every screen showing that auction re-renders.
 - Every step from request to state is visible in our own code.
 - More code per endpoint. Loading and error state, deduplication, refetching after a change, and dropping stale data are now our job.
-- A slow REST response can arrive after a newer socket event. Reducers must not let older data overwrite newer data. This needs `seq` wherever live auction fields are returned; `auctionCard` in [API.md](../API.md) does not have it yet, so that must be settled before Phase 1.
+- A slow REST response can arrive after a newer socket event. Reducers must not let older data overwrite newer data. They compare `rev` ([ADR 0012](0012-auction-rev.md)).
 - Revisit if the hand-written caching code becomes a regular source of bugs.

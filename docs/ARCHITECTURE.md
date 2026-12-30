@@ -160,7 +160,7 @@ db.auctions.findOneAndUpdate(
     sellerId: { $ne: userId },
     leaderId: { $ne: userId },
   },
-  [ /* pipeline update: set price, leader, seq + 1, bidCount + 1, and extend endsAt if under 30 s left */ ],
+  [ /* pipeline update: set price, leader, seq + 1, rev + 1, bidCount + 1, and extend endsAt if under 30 s left */ ],
   { returnDocument: 'after' }
 )
 ```
@@ -168,6 +168,7 @@ db.auctions.findOneAndUpdate(
 - `null` result → someone else got there first, or the auction ended. Re-read and return a precise error.
 - **`$$NOW` (the database server's clock)** decides "has it ended?". If each web instance used its own clock, two instances a few hundred ms apart could disagree about a bid at the final second.
 - `seq` on the auction is a per-auction sequence number. Each accepted bid gets the next one. Clients use it to order bids and spot gaps.
+- `rev` goes up on every change to the auction, not only bids. Clients use it to drop old data ([ADR 0012](decisions/0012-auction-rev.md)).
 
 ### Plan: measure three options in the bidding phase
 | Option | How | Strength | Weakness |
@@ -197,7 +198,7 @@ status codes, idempotency keys, rate limits, logs and easy load testing. Sockets
 
 ### Coalescing (CAPACITY.md section 3)
 Each instance keeps a small buffer per auction room. On every `feed:<id>` message it stores the newest
-state (highest `seq` wins) and adds the bid to a short list. Every 250 ms, if something changed, it emits one
+state (highest `rev` wins) and adds the bid to a short list. Every 250 ms, if something changed, it emits one
 `auction:state` with the latest snapshot plus the bids since the last emit (at most 10).
 
 ### Reconnect and catch-up
@@ -205,7 +206,7 @@ An auction's state is a **snapshot** (latest price wins), not a stream that must
 - On join the client sends `{ auctionId, lastSeq }`.
 - The server replies with the full current snapshot from Redis `live:<id>`, falling back to MongoDB.
   It also sends the bids newer than `lastSeq` from the Redis list of the last 20, or MongoDB if there are more.
-- The client ignores any message with `seq` at or below what it already has.
+- The client ignores any auction data with a lower `rev` than it already has, and skips bids whose `seq` it already has.
 
 ### Countdown that agrees with the server
 Every snapshot carries `serverTime`. The client keeps `offset = serverTime - Date.now()` (smoothed)
@@ -227,11 +228,13 @@ drops out on its own.
 ## 7. Auction lifecycle and timers ([ADR 0005](decisions/0005-bullmq-auction-timers.md))
 
 ```
- draft ──schedule──▶ scheduled ──startsAt──▶ live ──endsAt──▶ ended ──settle──▶ settled
+ (new) ──schedule──▶ scheduled ──startsAt──▶ live ──endsAt──▶ ended ──settle──▶ settled
                         │                     │                 │
                         └──────cancel─────────┴──(admin)────────┴──▶ cancelled (holds released)
                                                   ended with no bids ──▶ unsold
 ```
+
+`draft` is a listing status, not an auction status: an auction starts as `scheduled`.
 
 Every transition is a **conditional update from the expected state** (`{ _id, status: 'live' } → ended`).
 A job that runs twice, or two workers racing, can't apply the same transition twice. That's idempotency by state machine.
@@ -326,7 +329,7 @@ created ──(checkout opened)──▶ authorized ──▶ captured ──(cr
 
 | What | Where | Freshness | Invalidation |
 |---|---|---|---|
-| Live auction state (price, leader, seq, end time, bid count) | Redis hash `live:<id>` | Always current: written on every accepted bid | Written in the fast path; rebuilt from MongoDB if missing |
+| Live auction state (price, leader, seq, rev, end time, bid count) | Redis hash `live:<id>` | Always current: written on every accepted bid | Written in the fast path; rebuilt from MongoDB if missing |
 | Item details (title, photos, description) | L1 in-process LRU (30 s) → L2 Redis (10 min) | Changes rarely | On edit: delete L2 and **publish `cache:invalidate`** so every instance drops its L1 |
 | Home lists (live, ending soon, hot) | Redis, 5 s TTL | Stale up to 5 s is fine | TTL only |
 | Hot ranking | Redis sorted set `hot:auctions`, score decays over time | About 10 s | Updated by the `bid.accepted` consumer |

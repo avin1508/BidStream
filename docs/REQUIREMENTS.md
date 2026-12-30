@@ -26,8 +26,9 @@ Every account is a **user**. Any user can buy and sell. A small number of users 
 - F5. A seller schedules an auction for a listing: starting price, minimum increment, start time and end time.
   - Duration is 5 minutes to 7 days.
   - The start time is now or later.
-- F6. A seller can cancel an auction before it starts. An admin can cancel at any time before it is settled.
-- F7. Auctions move through these states on their own at the right times: scheduled → live → ended → settled.
+  - A listing can have only one auction, unless the earlier one was cancelled or ended unsold.
+- F6. A seller can cancel an auction before it starts. An admin can cancel at any time before it is settled. The reason is shown to users.
+- F7. Auctions move through these states on their own at the right times: scheduled → live → ended → settled. An auction with no bids ends as unsold.
 
 ### Browsing
 - F8. Home page shows live auctions, auctions ending soon and hot auctions.

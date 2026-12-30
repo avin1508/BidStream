@@ -137,6 +137,11 @@ Targets only. The resume shows measured results, never targets.
 - Repo skeleton: `frontend/`, `backend/`, `docs/`, `ops/`; ESLint and Prettier; `docker-compose.yml` (MongoDB replica set, Redis); CI running lint.
 - **Done when:** I can explain the architecture diagram and every ADR in my own words, and CI is green on an empty project.
 
+**Order inside the UI phases (agreed 30 Dec 2026):** first build every page as working UI (forms, tabs, filters,
+dialogs, loading and error states) with sample data in the [API.md](API.md) shapes. Then add the slices, API calls,
+MSW handlers, tokens and the fake socket. Components take data as props, so only the source of the data changes.
+Phases 1 and 2 finish together, against the same "done when" lists.
+
 ### Phase 1: UI, part 1 (4 to 10 Jan)
 - Design tokens and the `components/ui` kit; app layout and header.
 - API client and store with async thunks, MSW setup, fake socket.
@@ -225,7 +230,7 @@ Updated at every Sunday check-in.
 
 | Phase | Dates | Status | Notes |
 |---|---|---|---|
-| Planning docs | 30 Dec | ✅ Done | All documents and 11 ADRs written |
+| Planning docs | 30 Dec | ✅ Done | All documents and 12 ADRs written |
 | Week 0: Review and setup | 30 Dec to 3 Jan | In progress | |
 | 1: UI part 1 | 4 to 10 Jan | Not started | |
 | 2: UI part 2 | 11 to 17 Jan | Not started | |
@@ -256,7 +261,9 @@ Full records are in [decisions/](decisions/).
 | 0009 | 30 Dec 2026 | RTK Query for server state (superseded by 0011) |
 | 0010 | 30 Dec 2026 | UI first, against mocks that follow the API contract |
 | 0011 | 30 Dec 2026 | `createAsyncThunk` and normalized slices for server state |
+| 0012 | 30 Dec 2026 | A `rev` number on every auction change |
 | | 30 Dec 2026 | Project name: BidStream |
+| | 30 Dec 2026 | All pages as UI with sample data first; slices and API calls after (section 9) |
 
 ## 14. What goes on the resume
 

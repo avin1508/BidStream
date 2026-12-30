@@ -13,7 +13,7 @@ the real backend can replace the mocks without UI changes. Change this file firs
 | Idempotency | `Idempotency-Key: <uuid>` is **required** on `POST /auctions/:id/bids`, `POST /wallet/topups` and `POST /auctions`. A retry with the same key returns the stored response. The same key with a different body returns `422 IDEMPOTENCY_KEY_REUSED`. |
 | Pagination | `?limit=20&cursor=<opaque>` → `{ "items": [...], "nextCursor": "…" \| null }`. Cursors, never page numbers. |
 | Request id | Every response has `X-Request-Id`. Error bodies include it too. |
-| Rate limits | `429` with a `Retry-After` header and `retryAfterSeconds` in the body |
+| Rate limits | `429` with a `Retry-After` header and `error.details.retryAfterSeconds` in the body |
 
 ### Error shape
 ```json
@@ -41,7 +41,8 @@ the real backend can replace the mocks without UI changes. Change this file firs
 | 409 | `BID_TOO_LOW` | Amount is below the current price plus the increment (including losing a race) |
 | 409 | `ALREADY_LEADING` | You are already the highest bidder |
 | 409 | `AUCTION_NOT_LIVE` | Not started, ended or cancelled; `details.status` says which |
-| 409 | `INVALID_STATE` | For example cancelling an auction that has already ended |
+| 409 | `INVALID_STATE` | The action does not fit the current state: a seller cancelling after the start, or anyone cancelling an auction that is settled, unsold or already cancelled |
+| 409 | `LISTING_IN_USE` | The listing already has an auction that is scheduled, live, ended or settled |
 | 402 | `INSUFFICIENT_FUNDS` | Not enough available balance; `details.availablePaise` and `details.neededPaise` |
 | 422 | `IDEMPOTENCY_KEY_REUSED` | Same key, different body |
 | 429 | `RATE_LIMITED` | |
@@ -85,13 +86,18 @@ the real backend can replace the mocks without UI changes. Change this file firs
 | GET | `/auctions/home` | | | `{ live: [auctionCard], endingSoon: [auctionCard], hot: [auctionCard] }` |
 | GET | `/auctions/:id` | | | `{ auction, serverTime }` |
 | GET | `/auctions/:id/bids` | | `?afterSeq=&cursor=&limit=` | `{ items: [bid], nextCursor }` |
-| POST | `/auctions/:id/cancel` | ✓ seller (before start) or admin | `{ reason }` | `{ auction }` |
+| POST | `/auctions/:id/cancel` | ✓ seller (before start) or admin (until settled) | `{ reason }` | `{ auction }` |
 
-`auctionCard` = `{ id, title, coverImageUrl, category, currentPricePaise, bidCount, status, startsAt, endsAt }`
+`auctionCard` = `{ id, rev, title, coverImageUrl, category, startingPricePaise, currentPricePaise, bidCount, status, startsAt, endsAt }`
 
 `auction` = everything in `auctionCard` plus:
-`{ description, images, condition, seller: { id, name }, startingPricePaise, minIncrementPaise, minNextBidPaise, leaderName, seq, winnerName, finalPricePaise, viewerCount, isWatching, myHoldPaise }`
-(`isWatching` and `myHoldPaise` only appear when logged in.)
+`{ description, images, condition, seller: { id, name }, minIncrementPaise, minNextBidPaise, leaderName, seq, winnerName, finalPricePaise, cancelReason, viewerCount, isLeading, isWinner, isWatching, myHoldPaise }`
+(`isLeading`, `isWinner`, `isWatching` and `myHoldPaise` only appear when logged in.)
+
+- `rev` goes up by 1 on every change to the auction; `seq` only on an accepted bid ([ADR 0012](decisions/0012-auction-rev.md)).
+- `currentPricePaise` is `null` until the first bid. `minNextBidPaise` is then the starting price. Price filters use the starting price for these auctions.
+- `status` is one of `scheduled`, `live`, `ended`, `settled`, `unsold`, `cancelled`. In `GET /auctions`, `status=ended` returns ended, settled and unsold auctions. Cancelled auctions are not listed there, but `GET /auctions/:id` still works. The seller and admin lists accept any single status.
+- `cancelReason` is `null` unless the auction is cancelled.
 
 ## Bidding
 
@@ -119,10 +125,15 @@ Errors: `BID_TOO_LOW`, `ALREADY_LEADING`, `AUCTION_NOT_LIVE`, `SELLER_CANNOT_BID
 | Method | Path | Auth | Body | Response |
 |---|---|---|---|---|
 | GET | `/wallet` | ✓ | | `{ availablePaise, heldPaise, holds: [{ auction: auctionCard, amountPaise }] }` |
-| GET | `/wallet/transactions` | ✓ | `?cursor` | `{ items: [{ id, type, amountPaise, balanceAfterPaise, ref, createdAt }], nextCursor }` |
+| GET | `/wallet/transactions` | ✓ | `?cursor` | `{ items: [{ id, type, amountPaise, balanceAfterPaise, ref, title, createdAt }], nextCursor }` |
 | POST | `/wallet/topups` | ✓ + `Idempotency-Key` | `{ amountPaise }` (₹100 to ₹1,00,000) | `201 { paymentId, razorpayOrderId, razorpayKeyId, amountPaise }` |
 | POST | `/wallet/topups/:paymentId/verify` | ✓ | `{ razorpayPaymentId, razorpaySignature }` | `{ status }`. The wallet is credited by the webhook, not by this call. |
 | POST | `/webhooks/razorpay` | HMAC signature | Razorpay event | `200` straight away |
+
+Wallet transactions:
+- `amountPaise` is signed from the user's side: negative for `hold` and for the buyer's `capture`, positive for `topup`, `release`, `refund` and the seller's `capture`.
+- `balanceAfterPaise` is the available balance. A buyer's `capture` takes held money, so it does not change it.
+- `title` is the auction's title, or `null` for a `topup`.
 
 ## Notifications
 
@@ -134,6 +145,13 @@ Errors: `BID_TOO_LOW`, `ALREADY_LEADING`, `AUCTION_NOT_LIVE`, `SELLER_CANNOT_BID
 
 `notification` = `{ id, type, data, readAt, createdAt }`
 
+| `type` | `data` |
+|---|---|
+| `outbid` | `{ auctionId, title, pricePaise }` (the new current price) |
+| `ending_soon` | `{ auctionId, title }` |
+| `won`, `lost`, `sold` | `{ auctionId, title, pricePaise }` (the final price) |
+| `topup` | `{ amountPaise }` |
+
 ## Seller
 
 | Method | Path | Auth | Response |
@@ -143,11 +161,12 @@ Errors: `BID_TOO_LOW`, `ALREADY_LEADING`, `AUCTION_NOT_LIVE`, `SELLER_CANNOT_BID
 
 ## Admin (role `admin`)
 
+Admins cancel an auction with `POST /auctions/:id/cancel`.
+
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/admin/overview` | | `{ liveAuctions, bidsPerMinute, sockets, queues: [{ name, waiting, active, failed }] }` |
 | GET | `/admin/auctions` | `?status&q&cursor` | paginated auctions |
-| POST | `/admin/auctions/:id/cancel` | `{ reason }` | `{ auction }` |
 | GET | `/admin/users` | `?q&cursor` | paginated users |
 | PATCH | `/admin/users/:id` | `{ status: 'active' \| 'banned' }` | `{ user }` |
 | POST | `/admin/jobs/:queue/:jobId/retry` | | `204` |
@@ -177,14 +196,16 @@ optional: guests can watch auctions, but only logged-in users get a `user:<id>` 
 ### Server → client
 | Event | Room | Payload | When |
 |---|---|---|---|
-| `auction:state` | `auction:<id>` | `{ auctionId, seq, currentPricePaise, minNextBidPaise, leaderName, bidCount, endsAt, status, viewerCount, serverTime, newBids: [bid] }` | At most every 250 ms while bids arrive; immediately on start, extension and end |
-| `auction:ended` | `auction:<id>` | `{ auctionId, status, winnerName, finalPricePaise }` | On close |
+| `auction:state` | `auction:<id>` | `{ auctionId, rev, seq, currentPricePaise, minNextBidPaise, leaderName, bidCount, endsAt, status, cancelReason, viewerCount, serverTime, newBids: [bid] }` | At most every 250 ms while bids arrive; immediately on start, extension, end and cancel |
+| `auction:ended` | `auction:<id>` | `{ auctionId, rev, status, winnerName, finalPricePaise }` | On close |
 | `auction:viewers` | `auction:<id>` | `{ auctionId, viewerCount }` | Every 5 s when the count changed |
-| `bid:outbid` | `user:<id>` | `{ auctionId, title, currentPricePaise, minNextBidPaise }` | Straight away when you lose the lead (the in-app notification comes later, debounced) |
+| `bid:outbid` | `user:<id>` | `{ auctionId, rev, title, currentPricePaise, minNextBidPaise }` | Straight away when you lose the lead (the in-app notification comes later, debounced) |
 | `wallet:changed` | `user:<id>` | `{ availablePaise, heldPaise }` | After any ledger change for this user |
 | `notification:new` | `user:<id>` | `notification` | New notification |
 | `session:expired` | socket | `{}` | Access token expired; the client refreshes and reconnects |
 
 **Client rules:**
-- Ignore any `auction:state` whose `seq` is at or below the one you have.
-- On reconnect, call `auction:join` again with your `lastSeq`.
+- Ignore any auction data, from a socket or REST, whose `rev` is lower than the one you have.
+- Add a bid from `newBids` or `missedBids` only if you do not already have its `seq`.
+- Room messages are the same for everyone, so they do not carry `isLeading`. Take it from the bid response, and set it to `false` on `bid:outbid`. When the auction ends, the leader is the winner.
+- On reconnect, call `auction:join` again with your `lastSeq`. If logged in, also refetch the auction, because a `bid:outbid` may have been missed.

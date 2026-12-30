@@ -70,22 +70,25 @@ Conventions:
 | title, coverImageUrl, category | | **Copied from the listing** for list pages (read-heavy, so we denormalize) |
 | startingPricePaise | int | |
 | minIncrementPaise | int | |
-| currentPricePaise | int | starts equal to `startingPricePaise - minIncrementPaise`, so the first bid must be at least the starting price |
+| currentPricePaise | int | starts equal to `startingPricePaise - minIncrementPaise`, so the first bid must be at least the starting price. Internal only: the API returns `null` until the first bid |
 | leaderId | ObjectId? | Current highest bidder |
 | leaderName | string? | Masked ("Ri***a") for public display |
 | bidCount | int | |
 | seq | int | Increases by 1 with each accepted bid; orders bids for clients |
+| rev | int | Increases by 1 with every change to this document; clients use it to drop old data |
 | startsAt, endsAt | Date | `endsAt` can move later because of anti-sniping |
 | originalEndsAt | Date | For the 10-minute extension cap |
 | status | `scheduled` \| `live` \| `ended` \| `settled` \| `unsold` \| `cancelled` | |
 | winnerId | ObjectId? | Set on close |
 | finalPricePaise | int? | |
+| cancelReason | string? | Set on cancel; shown to users |
 | closedAt, settledAt | Date? | |
 
 | Index | Why |
 |---|---|
 | `{ status: 1, endsAt: 1 }` | "Ending soon" lists and the sweeper (live and past their end time) |
 | `{ status: 1, startsAt: 1 }` | Sweeper: scheduled but past their start time |
+| `{ listingId: 1 }` unique, partial (status is `scheduled`, `live`, `ended` or `settled`) | One auction per listing, so an item is never sold twice. After `unsold` or `cancelled` it can be auctioned again. `$in` in a partial index needs MongoDB 6.0 or later |
 | `{ status: 1, category: 1, endsAt: 1 }` | Browse with a category filter, sorted by ending soon |
 | `{ sellerId: 1, createdAt: -1 }` | Seller dashboard |
 | `{ title: 'text' }` | Basic text search (Atlas Search is a stretch goal) |
@@ -257,7 +260,7 @@ Only **accepted** bids are stored. Rejected attempts are counted in metrics, not
 
 | Key | Type | TTL | Purpose |
 |---|---|---|---|
-| `live:<auctionId>` | hash | none while live; 1 h after end | Current price, leader, seq, end time, bid count (fast path) |
+| `live:<auctionId>` | hash | none while live; 1 h after end | Current price, leader, seq, rev, end time, bid count (fast path) |
 | `bids:<auctionId>` | list | same as above | Last 20 bids (LPUSH + LTRIM) for catch-up |
 | `feed:<auctionId>` | pub/sub channel | | Live feed to every web instance |
 | `cache:invalidate` | pub/sub channel | | Tells every instance to drop an L1 cache entry |
