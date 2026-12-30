@@ -17,18 +17,14 @@ function renderAt(path) {
 test.each([
   ['/', 'Home'],
   ['/auctions', 'Browse'],
-  ['/auctions/42', 'Auction Room'],
+  ['/auctions/1', 'Vintage HMT Watch, 1978'],
+  ['/auctions/42', 'Auction not found'],
   ['/login', 'Log in'],
   ['/signup', 'Create your account'],
   ['/no-such-page', 'Page not found'],
 ])('%s shows "%s"', (path, title) => {
   renderAt(path)
   expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
-})
-
-test('the auction room reads the id from the URL', () => {
-  renderAt('/auctions/42')
-  expect(screen.getByText('Auction id: 42')).toBeInTheDocument()
 })
 
 test('the Browse link in the header opens the browse page', async () => {

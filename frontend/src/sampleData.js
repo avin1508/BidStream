@@ -36,4 +36,58 @@ export const sampleAuctions = [
   sampleCard({ id: '13', title: 'Vinyl Record Player', emoji: '🎵', category: 'electronics', startingPricePaise: 600000, currentPricePaise: null, bidCount: 0, status: 'scheduled', startsIn: 180, endsIn: 1600 }),
   sampleCard({ id: '14', title: 'Antique Wall Clock', emoji: '🕰️', category: 'collectibles', startingPricePaise: 300000, currentPricePaise: 890000, bidCount: 31, status: 'settled', startsIn: -3000, endsIn: -1500 }),
   sampleCard({ id: '15', title: 'Ceramic Vase', emoji: '🏺', category: 'home', startingPricePaise: 200000, currentPricePaise: null, bidCount: 0, status: 'unsold', startsIn: -2800, endsIn: -1400 }),
+  sampleCard({ id: '16', title: 'Marble Chess Set', emoji: '♟️', category: 'other', startingPricePaise: 250000, currentPricePaise: 340000, bidCount: 5, status: 'cancelled', startsIn: -200, endsIn: 100 }),
 ]
+
+const MIN_INCREMENT_PAISE = 5000
+const SAMPLE_BIDDERS = ['Ri***a', 'Ka***r', 'Pr***a', 'Am***t']
+
+// Shape: `auction` in docs/API.md. Returns undefined for an unknown id.
+export function getSampleAuction(id) {
+  const card = sampleAuctions.find((auction) => auction.id === id)
+  if (!card) return undefined
+
+  const { currentPricePaise, startingPricePaise, status } = card
+  const hasBids = currentPricePaise !== null
+  const isOver = status === 'ended' || status === 'settled'
+
+  return {
+    ...card,
+    description:
+      'Well looked after and kept indoors. The photos show the exact item you will get.\n\nPlease check every photo before you bid.',
+    images: [
+      { publicId: `${id}-1`, url: card.coverImageUrl, width: 400, height: 300 },
+      { publicId: `${id}-2`, url: coverImage('🔍'), width: 400, height: 300 },
+      { publicId: `${id}-3`, url: coverImage('📦'), width: 400, height: 300 },
+    ],
+    condition: 'good',
+    seller: { id: 'u2', name: 'Meera Shah' },
+    minIncrementPaise: MIN_INCREMENT_PAISE,
+    minNextBidPaise: hasBids ? currentPricePaise + MIN_INCREMENT_PAISE : startingPricePaise,
+    leaderName: hasBids ? SAMPLE_BIDDERS[0] : null,
+    seq: card.bidCount,
+    winnerName: isOver ? SAMPLE_BIDDERS[0] : null,
+    finalPricePaise: isOver ? currentPricePaise : null,
+    cancelReason: status === 'cancelled' ? 'The seller reported that the item is damaged.' : null,
+    viewerCount: status === 'live' ? 1284 : 0,
+    isLeading: false,
+    isWinner: false,
+    isWatching: false,
+    myHoldPaise: 0,
+  }
+}
+
+// Shape: `bid` in docs/API.md, newest first.
+export function getSampleBids(id) {
+  const { bidCount, currentPricePaise, status, endsAt } = getSampleAuction(id)
+  const newestAt = status === 'live' ? Date.now() - 2000 : new Date(endsAt).getTime()
+
+  return Array.from({ length: bidCount }, (_, i) => ({
+    id: `${id}-bid-${bidCount - i}`,
+    seq: bidCount - i,
+    amountPaise: currentPricePaise - i * MIN_INCREMENT_PAISE,
+    bidderName: SAMPLE_BIDDERS[i % SAMPLE_BIDDERS.length],
+    source: 'manual',
+    createdAt: new Date(newestAt - i * 25_000).toISOString(),
+  }))
+}

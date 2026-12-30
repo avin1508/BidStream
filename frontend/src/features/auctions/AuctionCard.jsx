@@ -1,14 +1,12 @@
 import { Link } from 'react-router'
 import { Price } from '../../components/ui/Price.jsx'
+import { describePrice } from './auctionPrice.js'
 import { AuctionStatusBadge } from './AuctionStatusBadge.jsx'
-
-function priceLabel({ status, currentPricePaise }) {
-  if (currentPricePaise === null) return 'Starting price'
-  return status === 'ended' || status === 'settled' ? 'Final price' : 'Current bid'
-}
 
 // `auction` is an auctionCard from docs/API.md.
 export function AuctionCard({ auction }) {
+  const price = describePrice(auction)
+
   return (
     <Link
       to={`/auctions/${auction.id}`}
@@ -20,12 +18,9 @@ export function AuctionCard({ auction }) {
       </div>
       <div className="p-3">
         <h3 className="truncate font-semibold">{auction.title}</h3>
-        <p className="mt-2 text-sm text-muted">{priceLabel(auction)}</p>
+        <p className="mt-2 text-sm text-muted">{price.label}</p>
         <div className="flex items-baseline justify-between">
-          <Price
-            paise={auction.currentPricePaise ?? auction.startingPricePaise}
-            className="text-lg font-bold"
-          />
+          <Price paise={price.paise} className="text-lg font-bold" />
           <span className="text-sm text-muted">
             {auction.bidCount} {auction.bidCount === 1 ? 'bid' : 'bids'}
           </span>
