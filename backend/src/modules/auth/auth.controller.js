@@ -25,3 +25,8 @@ export async function login(req, res) {
   const session = await authService.login(req.body)
   sendSession(res, 200, session)
 }
+
+export async function refresh(req, res) {
+  const session = await authService.refresh(req.cookies[COOKIE_NAME])
+  sendSession(res, 200, session)
+}

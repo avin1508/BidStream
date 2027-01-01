@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import bcrypt from 'bcrypt'
+import mongoose from 'mongoose'
 import { AppError } from '../../common/AppError.js'
 import { createAccessToken, createRefreshToken, hashToken } from './token.js'
 import { User } from './user.model.js'
@@ -22,15 +23,17 @@ function toPublicUser(user) {
   }
 }
 
-async function startSession(user) {
+async function startSession(user, familyId = randomUUID(), dbSession) {
   const refreshToken = createRefreshToken()
-
-  await RefreshToken.create({
+  const newToken = {
     userId: user.id,
-    familyId: randomUUID(),
+    familyId,
     tokenHash: hashToken(refreshToken),
     expiresAt: new Date(Date.now() + REFRESH_TOKEN_MS),
-  })
+  }
+
+  // With a session, Mongoose wants an array here.
+  await RefreshToken.create([newToken], { session: dbSession })
 
   return { user: toPublicUser(user), accessToken: createAccessToken(user), refreshToken }
 }
@@ -61,4 +64,49 @@ export async function login({ email, password }) {
   }
 
   return startSession(user)
+}
+
+function loginAgain() {
+  return new AppError('UNAUTHENTICATED', 401, 'Please log in again')
+}
+
+// Marks the old token as used and saves the new one: both happen, or neither.
+function rotate(tokenHash) {
+  return mongoose.connection.transaction(async (dbSession) => {
+    const now = new Date()
+    const oldToken = await RefreshToken.findOneAndUpdate(
+      { tokenHash, usedAt: null, revokedAt: null, expiresAt: { $gt: now } },
+      { usedAt: now },
+      { session: dbSession },
+    )
+    if (!oldToken) return null
+
+    const user = await User.findById(oldToken.userId).session(dbSession)
+    if (!user) throw loginAgain()
+    if (user.status === 'banned') {
+      throw new AppError('FORBIDDEN', 403, 'This account is banned')
+    }
+
+    return startSession(user, oldToken.familyId, dbSession)
+  })
+}
+
+export async function refresh(token) {
+  if (!token) throw loginAgain()
+
+  const tokenHash = hashToken(token)
+  const session = await rotate(tokenHash)
+  if (session) return session
+
+  // A used token came back, so someone may have copied it.
+  const oldToken = await RefreshToken.findOne({ tokenHash })
+  if (oldToken?.usedAt) {
+    await RefreshToken.updateMany(
+      { familyId: oldToken.familyId, revokedAt: null },
+      { revokedAt: new Date() },
+    )
+    throw new AppError('REFRESH_REUSED', 401, 'Please log in again')
+  }
+
+  throw loginAgain()
 }
