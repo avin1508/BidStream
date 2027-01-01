@@ -1,12 +1,16 @@
+import { randomUUID } from 'node:crypto'
 import bcrypt from 'bcrypt'
 import { AppError } from '../../common/AppError.js'
-import { createAccessToken } from './token.js'
+import { createAccessToken, createRefreshToken, hashToken } from './token.js'
 import { User } from './user.model.js'
+import { RefreshToken } from './refreshToken.model.js'
 
 const HASH_COST = 10
 const DUPLICATE_KEY = 11000
 // Compared when the email does not exist, so both cases take the same time.
 const FAKE_HASH = await bcrypt.hash('no-such-user', HASH_COST)
+
+export const REFRESH_TOKEN_MS = 30 * 24 * 60 * 60 * 1000
 
 function toPublicUser(user) {
   return {
@@ -18,8 +22,17 @@ function toPublicUser(user) {
   }
 }
 
-function startSession(user) {
-  return { user: toPublicUser(user), accessToken: createAccessToken(user) }
+async function startSession(user) {
+  const refreshToken = createRefreshToken()
+
+  await RefreshToken.create({
+    userId: user.id,
+    familyId: randomUUID(),
+    tokenHash: hashToken(refreshToken),
+    expiresAt: new Date(Date.now() + REFRESH_TOKEN_MS),
+  })
+
+  return { user: toPublicUser(user), accessToken: createAccessToken(user), refreshToken }
 }
 
 export async function signup({ name, email, password }) {
@@ -27,7 +40,7 @@ export async function signup({ name, email, password }) {
 
   try {
     const user = await User.create({ name, email, passwordHash })
-    return startSession(user)
+    return await startSession(user)
   } catch (error) {
     if (error.code === DUPLICATE_KEY) {
       throw new AppError('EMAIL_TAKEN', 409, 'This email is already registered')
