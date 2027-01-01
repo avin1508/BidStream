@@ -6,3 +6,8 @@ export const signupSchema = z.object({
   // bcrypt reads only the first 72 bytes.
   password: z.string().min(8).max(72),
 })
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  password: z.string().min(1),
+})

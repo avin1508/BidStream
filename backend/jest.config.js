@@ -4,5 +4,6 @@ export default {
   transform: {},
   globalSetup: './src/test/globalSetup.js',
   globalTeardown: './src/test/globalTeardown.js',
+  setupFiles: ['./src/test/env.js'],
   setupFilesAfterEnv: ['./src/test/setup.js'],
 }
