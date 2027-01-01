@@ -101,12 +101,27 @@ export async function refresh(token) {
   // A used token came back, so someone may have copied it.
   const oldToken = await RefreshToken.findOne({ tokenHash })
   if (oldToken?.usedAt) {
-    await RefreshToken.updateMany(
-      { familyId: oldToken.familyId, revokedAt: null },
-      { revokedAt: new Date() },
-    )
+    await revokeFamily(oldToken.familyId)
     throw new AppError('REFRESH_REUSED', 401, 'Please log in again')
   }
 
   throw loginAgain()
+}
+
+function revokeFamily(familyId) {
+  return RefreshToken.updateMany({ familyId, revokedAt: null }, { revokedAt: new Date() })
+}
+
+export async function logout(token) {
+  if (!token) return
+
+  const savedToken = await RefreshToken.findOne({ tokenHash: hashToken(token) })
+  if (savedToken) await revokeFamily(savedToken.familyId)
+}
+
+export async function getMe(userId) {
+  const user = await User.findById(userId)
+  if (!user) throw loginAgain()
+
+  return toPublicUser(user)
 }

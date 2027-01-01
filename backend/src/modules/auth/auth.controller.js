@@ -30,3 +30,14 @@ export async function refresh(req, res) {
   const session = await authService.refresh(req.cookies[COOKIE_NAME])
   sendSession(res, 200, session)
 }
+
+export async function logout(req, res) {
+  await authService.logout(req.cookies[COOKIE_NAME])
+  res.clearCookie(COOKIE_NAME, COOKIE_OPTIONS)
+  res.status(204).end()
+}
+
+export async function getMe(req, res) {
+  const user = await authService.getMe(req.user.id)
+  res.json({ user })
+}
